@@ -49,7 +49,7 @@ class RedisConfig {
             .entryTtl(CacheTtlFunction())
 
         val cacheConfig = mutableMapOf<String, RedisCacheConfiguration>()
-        cacheConfig[CacheKey.COUPON_SCHEME] = defaultCacheConfig()
+        cacheConfig[CacheKey.COUPON] = defaultCacheConfig()
             .entryTtl(Duration.ofMinutes(60))
 
         return RedisCacheManager.builder(redisConnectionFactory)

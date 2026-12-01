@@ -64,7 +64,7 @@ class OrderFacadeServiceTest(
                     val userId = 1
                     val request = CreateOrderRequest(
                         items = listOf(CreateOrderRequest.Item(10, 1)),
-                        couponId = null,
+                        userCouponId = null,
                     )
 
                     val orderModel = OrderModel(id = 999)
@@ -85,7 +85,7 @@ class OrderFacadeServiceTest(
                     val product = productRepository.save(ProductFixture.general(stockQuantity = 5L))
                     val request = CreateOrderRequest(
                         items = listOf(CreateOrderRequest.Item(product.id!!, 1)),
-                        couponId = null,
+                        userCouponId = null,
                     )
 
                     val results = mutableListOf<OrderModel>()
@@ -132,7 +132,7 @@ class OrderFacadeServiceTest(
                         userId = user.id!!,
                         request = CreateOrderRequest(
                             items = listOf(CreateOrderRequest.Item(product.id!!, quantity)),
-                            couponId = null,
+                            userCouponId = null,
                         ),
                     )
                     return order to product.id!!
