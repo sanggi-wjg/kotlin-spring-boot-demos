@@ -3,7 +3,7 @@ package com.raynor.demo.boiler.service.coupon
 import com.raynor.demo.boiler.infra.kafka.KafkaProducer
 import com.raynor.demo.boiler.infra.kafka.event.LimitedCouponIssueEvent
 import com.raynor.demo.boiler.infra.redis.lock.DistributedLockExecutor
-import com.raynor.demo.boiler.service.coupon.model.CouponModel
+import com.raynor.demo.boiler.service.coupon.model.UserCouponModel
 import com.raynor.demo.boiler.shared.exception.NotIssuableCouponException
 import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.resilience.annotation.Retryable
@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service
 @Service
 class CouponFacadeService(
     private val lockExecutor: DistributedLockExecutor,
+    private val userCouponService: UserCouponService,
     private val couponService: CouponService,
-    private val couponSchemeService: CouponSchemeService,
     private val limitedCouponIssueService: LimitedCouponIssueService,
     private val kafkaProducer: KafkaProducer,
 ) {
@@ -22,28 +22,28 @@ class CouponFacadeService(
         maxRetries = 3,
         delay = 100L,
     )
-    fun issueCoupon(
-        couponSchemeId: Int,
+    fun issueUserCoupon(
+        couponId: Int,
         userId: Int,
-    ): CouponModel {
-        val lockKey = "coupon-scheme:$couponSchemeId"
+    ): UserCouponModel {
+        val lockKey = "coupon:$couponId"
         return lockExecutor.execute(lockKey, 10L, action = {
-            couponService.issueCoupon(couponSchemeId, userId)
+            userCouponService.issueUserCoupon(couponId, userId)
         })
     }
 
     fun issueLimitedCoupon(
-        couponSchemeId: Int,
+        couponId: Int,
         userId: Int,
     ) {
-        val scheme = couponSchemeService.getCouponSchemeById(couponSchemeId)
-        if (!scheme.isIssuable) {
+        val coupon = couponService.getCouponById(couponId)
+        if (!coupon.isIssuable) {
             throw NotIssuableCouponException()
         }
 
-        limitedCouponIssueService.issueLimitedCoupon(couponSchemeId, userId, scheme.maxIssueCount)
+        limitedCouponIssueService.issueLimitedCoupon(couponId, userId, coupon.maxIssueCount)
         kafkaProducer.publishLimitedCouponIssueEvent(
-            LimitedCouponIssueEvent(couponSchemeId, userId),
+            LimitedCouponIssueEvent(couponId, userId),
         )
     }
 }

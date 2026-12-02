@@ -97,7 +97,7 @@ N4. 장애 격리
 
 ### 3.5 제약
 
-- 언어/프레임워크: Kotlin 2.x, Spring Boot 3.4, JPA
+- 언어/프레임워크: Kotlin 2.x, Spring Boot 4.x, JPA
 - DB: MySQL 8.x (docker compose로 기동)
 - Redis: 분산 락 구현에 사용한다
 - 외부 결제: 실제 PG 연동 없이 mock 어댑터. 성공/실패/지연/응답 미수신을 시뮬레이션할 수 있게 만든다

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Min
 
 data class CreateOrderRequestDto(
     @Valid val items: List<Item>,
-    val couponId: Int?,
+    val userCouponId: Long?,
 ) {
     data class Item(
         val productId: Int,

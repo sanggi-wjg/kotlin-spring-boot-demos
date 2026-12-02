@@ -60,7 +60,7 @@ class OrderController(
         val request = CreateOrderRequest(
             request.items.map { item -> CreateOrderRequest.Item(item.productId, item.quantity) }
                 .sortedBy { it.productId },
-            request.couponId,
+            request.userCouponId,
         )
         return orderFacadeService.createOrder(
             userId,

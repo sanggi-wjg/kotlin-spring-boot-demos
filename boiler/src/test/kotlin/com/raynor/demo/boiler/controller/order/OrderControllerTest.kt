@@ -127,7 +127,7 @@ class OrderControllerTest(
                     // given
                     val requestDto = CreateOrderRequestDto(
                         items = listOf(CreateOrderRequestDto.Item(productId = 1, quantity = 1)),
-                        couponId = null,
+                        userCouponId = null,
                     )
 
                     // mock
@@ -152,7 +152,7 @@ class OrderControllerTest(
                     // given
                     val requestDto = CreateOrderRequestDto(
                         items = listOf(CreateOrderRequestDto.Item(productId = 1, quantity = 1)),
-                        couponId = null,
+                        userCouponId = null,
                     )
 
                     // mock
@@ -179,7 +179,7 @@ class OrderControllerTest(
                     // given
                     val requestDto = CreateOrderRequestDto(
                         items = listOf(CreateOrderRequestDto.Item(productId = 1, quantity = 1)),
-                        couponId = null,
+                        userCouponId = null,
                     )
 
                     // mock
