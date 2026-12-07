@@ -1,77 +1,46 @@
 package com.raynor.demo.boiler.service.coupon
 
 import com.raynor.demo.boiler.domain.coupon.Coupon
+import com.raynor.demo.boiler.domain.support.toMoney
+import com.raynor.demo.boiler.infra.redis.config.CacheKey
 import com.raynor.demo.boiler.repository.CouponRepository
-import com.raynor.demo.boiler.repository.CouponSchemeRepository
-import com.raynor.demo.boiler.repository.UserRepository
+import com.raynor.demo.boiler.service.coupon.model.CouponCreateRequest
 import com.raynor.demo.boiler.service.coupon.model.CouponModel
-import com.raynor.demo.boiler.service.support.CursorSlice
-import com.raynor.demo.boiler.shared.exception.AlreadyIssuedCouponException
-import com.raynor.demo.boiler.shared.exception.NotIssuableCouponException
 import jakarta.persistence.EntityNotFoundException
+import org.springframework.cache.annotation.CachePut
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class CouponService(
-    private val couponSchemeRepository: CouponSchemeRepository,
     private val couponRepository: CouponRepository,
-    private val userRepository: UserRepository,
 ) {
+
+    @Cacheable(value = [CacheKey.COUPON], key = "#couponId", sync = true)
+    fun getCouponById(couponId: Int): CouponModel {
+        val coupon = couponRepository.findByIdOrNull(couponId)
+            ?: throw EntityNotFoundException("찾을수 없는 쿠폰")
+        return CouponModel.fromEntity(coupon)
+    }
+
+    @CachePut(value = [CacheKey.COUPON], key = "#result.id")
     @Transactional
-    fun issueCoupon(
-        couponSchemeId: Int,
-        userId: Int,
-    ): CouponModel {
-        val couponScheme = couponSchemeRepository.findByIdAndDeletedAtIsNull(couponSchemeId)
-            ?: throw EntityNotFoundException("쿠폰 스키마를 찾을 수 없습니다: $couponSchemeId")
-        val user = userRepository.findByIdOrNull(userId)
-            ?: throw EntityNotFoundException("유저를 찾을 수 없습니다: $userId")
-
-        if (!couponScheme.isIssuable()) {
-            throw NotIssuableCouponException()
-        }
-        if (couponRepository.existsByUserIdAndCouponSchemeId(userId = userId, couponSchemeId = couponSchemeId)) {
-            throw AlreadyIssuedCouponException()
-        }
-
-        couponScheme.increaseCurrentIssueCount()
-        return couponRepository.save(
-            Coupon(
-                couponScheme = couponScheme,
-                user = user,
-            ),
-        ).let {
+    fun createCoupon(request: CouponCreateRequest): CouponModel {
+        val coupon = Coupon(
+            name = request.name,
+            discountType = request.discountType,
+            discountAmount = request.discountAmount?.toMoney(),
+            discountRate = request.discountRate,
+            maxDiscountAmount = request.maxDiscountAmount?.toMoney(),
+            minOrderAmount = request.minOrderAmount.toMoney(),
+            usingStartedAt = request.usingStartedAt,
+            usingExpiredAt = request.usingEndedAt,
+            maxIssueCount = request.maxIssueCount,
+        )
+        return couponRepository.save(coupon).let {
             CouponModel.fromEntity(it)
         }
-    }
-
-    @Transactional(readOnly = true)
-    fun getUserCoupons(
-        size: Int,
-        cursor: Long?,
-        userId: Int,
-    ): CursorSlice<Long, CouponModel> {
-        val coupons = couponRepository.findAllByUserAndCursor(
-            size = size.toLong() + 1,
-            cursorId = cursor,
-            userId = userId,
-        )
-        val items = coupons.take(size).map { CouponModel.fromEntity(it) }
-        return CursorSlice(
-            hasNext = coupons.size > size,
-            nextCursor = items.lastOrNull()?.id,
-            items = items,
-        )
-    }
-
-    @Transactional(readOnly = true)
-    fun isIssuableCoupon(
-        couponSchemeId: Int,
-        userId: Int,
-    ) {
-        val couponScheme = couponSchemeRepository.findByIdAndDeletedAtIsNull(couponSchemeId)
-            ?: throw EntityNotFoundException("잘못된 쿠폰 스킴번호 입니다.")
     }
 }

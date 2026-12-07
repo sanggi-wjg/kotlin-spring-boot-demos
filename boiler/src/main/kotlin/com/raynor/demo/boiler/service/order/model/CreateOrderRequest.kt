@@ -2,7 +2,7 @@ package com.raynor.demo.boiler.service.order.model
 
 data class CreateOrderRequest(
     val items: List<Item>,
-    val couponId: Int?,
+    val userCouponId: Long?,
 ) {
     data class Item(
         val productId: Int,

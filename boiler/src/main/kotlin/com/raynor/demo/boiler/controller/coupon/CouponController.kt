@@ -1,11 +1,11 @@
 package com.raynor.demo.boiler.controller.coupon
 
+import com.raynor.demo.boiler.controller.coupon.dto.CouponCreateRequestDto
 import com.raynor.demo.boiler.controller.coupon.dto.CouponResponseDto
-import com.raynor.demo.boiler.controller.coupon.dto.CouponSchemeCreateRequestDto
-import com.raynor.demo.boiler.controller.coupon.dto.CouponSchemeResponseDto
 import com.raynor.demo.boiler.controller.coupon.dto.IssueLimitedCouponResponseDto
+import com.raynor.demo.boiler.controller.coupon.dto.UserCouponResponseDto
 import com.raynor.demo.boiler.service.coupon.CouponFacadeService
-import com.raynor.demo.boiler.service.coupon.CouponSchemeService
+import com.raynor.demo.boiler.service.coupon.CouponService
 import com.raynor.demo.boiler.shared.http.ApiHeaders
 import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
@@ -22,53 +22,53 @@ import java.net.URI
 @RequestMapping("/api/v1")
 class CouponController(
     private val couponFacadeService: CouponFacadeService,
-    private val couponSchemeService: CouponSchemeService,
+    private val couponService: CouponService,
 ) {
-    @PostMapping("/coupon-schemes/{couponSchemeId}/coupons")
-    fun issueCoupon(
+    @PostMapping("/coupons/{couponId}/user-coupons")
+    fun issueUserCoupon(
         @RequestHeader(ApiHeaders.USER_ID) userId: Int,
-        @PathVariable("couponSchemeId") couponSchemeId: Int,
-    ): ResponseEntity<CouponResponseDto> {
-        return couponFacadeService.issueCoupon(
-            couponSchemeId = couponSchemeId,
+        @PathVariable("couponId") couponId: Int,
+    ): ResponseEntity<UserCouponResponseDto> {
+        return couponFacadeService.issueUserCoupon(
+            couponId = couponId,
             userId = userId,
-        ).let { coupon ->
+        ).let { userCoupon ->
             ResponseEntity
                 .created(URI.create("/api/v1/users/me/coupons"))
+                .body(UserCouponResponseDto.fromModel(userCoupon))
+        }
+    }
+
+    @GetMapping("/coupons/{couponId}")
+    fun getCoupon(
+        @PathVariable("couponId") couponId: Int,
+    ): ResponseEntity<CouponResponseDto> {
+        return couponService.getCouponById(
+            couponId = couponId,
+        ).let { coupon ->
+            ResponseEntity.ok(CouponResponseDto.fromModel(coupon))
+        }
+    }
+
+    @PostMapping("/coupons")
+    fun createCoupon(
+        @Valid @RequestBody request: CouponCreateRequestDto,
+    ): ResponseEntity<CouponResponseDto> {
+        return couponService.createCoupon(
+            request = request.toRequest(),
+        ).let { coupon ->
+            ResponseEntity
+                .created(URI.create("/api/v1/coupons/${coupon.id}"))
                 .body(CouponResponseDto.fromModel(coupon))
         }
     }
 
-    @GetMapping("/coupon-schemes/{couponSchemeId}")
-    fun getCouponScheme(
-        @PathVariable("couponSchemeId") couponSchemeId: Int,
-    ): ResponseEntity<CouponSchemeResponseDto> {
-        return couponSchemeService.getCouponSchemeById(
-            couponSchemeId = couponSchemeId,
-        ).let { couponScheme ->
-            ResponseEntity.ok(CouponSchemeResponseDto.fromModel(couponScheme))
-        }
-    }
-
-    @PostMapping("/coupon-schemes")
-    fun createCouponScheme(
-        @Valid @RequestBody request: CouponSchemeCreateRequestDto,
-    ): ResponseEntity<CouponSchemeResponseDto> {
-        return couponSchemeService.createCouponScheme(
-            request = request.toRequest(),
-        ).let { couponScheme ->
-            ResponseEntity
-                .created(URI.create("/api/v1/coupon-schemes/${couponScheme.id}"))
-                .body(CouponSchemeResponseDto.fromModel(couponScheme))
-        }
-    }
-
-    @PostMapping("/coupon-schemes/{couponSchemeId}/limited-coupons")
+    @PostMapping("/coupons/{couponId}/limited-user-coupons")
     fun issueLimitedCoupon(
         @RequestHeader(ApiHeaders.USER_ID) userId: Int,
-        @PathVariable("couponSchemeId") couponSchemeId: Int,
+        @PathVariable("couponId") couponId: Int,
     ): ResponseEntity<IssueLimitedCouponResponseDto> {
-        couponFacadeService.issueLimitedCoupon(couponSchemeId, userId)
-        return ResponseEntity.accepted().body(IssueLimitedCouponResponseDto(couponSchemeId = couponSchemeId))
+        couponFacadeService.issueLimitedCoupon(couponId, userId)
+        return ResponseEntity.accepted().body(IssueLimitedCouponResponseDto(couponId = couponId))
     }
 }

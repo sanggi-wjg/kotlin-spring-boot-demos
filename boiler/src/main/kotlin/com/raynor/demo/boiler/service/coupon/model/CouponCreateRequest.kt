@@ -4,7 +4,7 @@ import com.raynor.demo.boiler.domain.coupon.DiscountType
 import java.math.BigDecimal
 import java.time.Instant
 
-data class CouponSchemeCreateRequest(
+data class CouponCreateRequest(
     val name: String,
     val discountAmount: BigDecimal?,
     val discountRate: BigDecimal?,

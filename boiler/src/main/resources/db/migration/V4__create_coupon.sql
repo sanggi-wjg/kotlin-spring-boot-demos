@@ -1,4 +1,4 @@
-CREATE TABLE `coupon_scheme`
+CREATE TABLE `coupon`
 (
     id                  INT            NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name                VARCHAR(64)    NOT NULL COMMENT '이름',
@@ -18,20 +18,20 @@ CREATE TABLE `coupon_scheme`
     updated_at          DATETIME(6)    NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '수정일',
     deleted_at          DATETIME(6)    NULL COMMENT '삭제일',
 
-    CONSTRAINT `ck_coupon_scheme_001` CHECK (discount_rate BETWEEN 0.01 AND 100.00),
-    CONSTRAINT `ck_coupon_scheme_002` CHECK (discount_amount >= 0),
-    CONSTRAINT `ck_coupon_scheme_003` CHECK (max_discount_amount >= 0),
-    CONSTRAINT `ck_coupon_scheme_004` CHECK (min_order_amount >= 0)
+    CONSTRAINT `ck_coupon_001` CHECK (discount_rate BETWEEN 0.01 AND 100.00),
+    CONSTRAINT `ck_coupon_002` CHECK (discount_amount >= 0),
+    CONSTRAINT `ck_coupon_003` CHECK (max_discount_amount >= 0),
+    CONSTRAINT `ck_coupon_004` CHECK (min_order_amount >= 0)
 
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '쿠폰스킴';
+  COLLATE = utf8mb4_0900_ai_ci COMMENT = '쿠폰';
 
 
-CREATE TABLE `coupon`
+CREATE TABLE `user_coupon`
 (
     id               BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    coupon_scheme_id INT         NOT NULL COMMENT '쿠폰 스킴 FK',
+    coupon_id        INT         NOT NULL COMMENT '쿠폰 FK',
     user_id          INT         NULL COMMENT '유저 FK',
     used_at          DATETIME(6) NULL COMMENT '사용일',
     order_id         BIGINT      NULL COMMENT '사용 주문 FK',
@@ -40,12 +40,12 @@ CREATE TABLE `coupon`
     updated_at       DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '수정일',
     deleted_at       DATETIME(6) NULL COMMENT '삭제일',
 
-    UNIQUE KEY `uq_coupon_001` (`coupon_scheme_id`, `user_id`),
+    UNIQUE KEY `uk_user_coupon_001` (`coupon_id`, `user_id`),
 
-    CONSTRAINT `fk_coupon_001` FOREIGN KEY (coupon_scheme_id) REFERENCES `coupon_scheme` (id) ON DELETE RESTRICT,
-    CONSTRAINT `fk_coupon_002` FOREIGN KEY (user_id) REFERENCES `users` (id) ON DELETE RESTRICT,
-    CONSTRAINT `fk_coupon_003` FOREIGN KEY (order_id) REFERENCES `order` (id) ON DELETE RESTRICT
+    CONSTRAINT `fk_user_coupon_001` FOREIGN KEY (coupon_id) REFERENCES `coupon` (id) ON DELETE RESTRICT,
+    CONSTRAINT `fk_user_coupon_002` FOREIGN KEY (user_id) REFERENCES `users` (id) ON DELETE RESTRICT,
+    CONSTRAINT `fk_user_coupon_003` FOREIGN KEY (order_id) REFERENCES `order` (id) ON DELETE RESTRICT
 
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
-  COLLATE = utf8mb4_0900_ai_ci COMMENT = '쿠폰';
+  COLLATE = utf8mb4_0900_ai_ci COMMENT = '유저 쿠폰';

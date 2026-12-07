@@ -88,7 +88,7 @@ class OrderServiceTest(
                         items = listOf(
                             CreateOrderRequest.Item(product.id!!, 1L),
                         ),
-                        couponId = null,
+                        userCouponId = null,
                     ),
                 )
 

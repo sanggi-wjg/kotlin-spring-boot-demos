@@ -1,11 +1,11 @@
 package com.raynor.demo.boiler.controller.coupon.dto
 
-import com.raynor.demo.boiler.service.coupon.model.CouponSchemeCreateRequest
+import com.raynor.demo.boiler.service.coupon.model.CouponCreateRequest
 import jakarta.validation.constraints.Min
 import java.math.BigDecimal
 import java.time.Instant
 
-data class CouponSchemeCreateRequestDto(
+data class CouponCreateRequestDto(
     val name: String,
     val discountAmount: BigDecimal?,
     val discountRate: BigDecimal?,
@@ -16,9 +16,8 @@ data class CouponSchemeCreateRequestDto(
     @Min(1)
     val maxIssueCount: Int,
 ) {
-    // service 는 controller 를 참조할 수 없으므로 (ArchitectureTest) 변환은 controller 계층의 DTO 가 맡는다
-    fun toRequest(): CouponSchemeCreateRequest {
-        return CouponSchemeCreateRequest(
+    fun toRequest(): CouponCreateRequest {
+        return CouponCreateRequest(
             name = name,
             discountAmount = discountAmount,
             discountRate = discountRate,

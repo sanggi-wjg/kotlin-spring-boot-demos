@@ -12,11 +12,11 @@ class LimitedCouponIssueService(
     private val redissonClient: RedissonClient,
 ) {
     fun issueLimitedCoupon(
-        couponSchemeId: Int,
+        couponId: Int,
         userId: Int,
         limit: Int,
     ) {
-        val key = "limited-coupon-issue:$couponSchemeId"
+        val key = "limited-coupon-issue:$couponId"
         val result = redissonClient.getScript(StringCodec()).eval<Long>(
             RScript.Mode.READ_WRITE,
             """

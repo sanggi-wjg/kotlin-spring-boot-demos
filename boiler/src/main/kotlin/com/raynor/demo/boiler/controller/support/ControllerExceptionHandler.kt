@@ -176,7 +176,7 @@ class ControllerExceptionHandler : ResponseEntityExceptionHandler() {
 
     /** 선착순 쿠폰 한도 도달 - 재시도해도 결과가 같으므로 기존 수량 소진(NotIssuableCouponException)과 같이 409 로 내려준다. */
     @ExceptionHandler(LimitReachedCouponException::class)
-    fun handleLimitReachedCouponSchemeException(e: LimitReachedCouponException): ResponseEntity<ErrorResponseDto> {
+    fun handleLimitReachedCouponException(e: LimitReachedCouponException): ResponseEntity<ErrorResponseDto> {
         return ResponseEntity
             .status(HttpStatus.CONFLICT)
             .body(

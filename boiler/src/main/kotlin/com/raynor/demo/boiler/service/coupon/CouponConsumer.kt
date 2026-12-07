@@ -12,7 +12,7 @@ import tools.jackson.databind.ObjectMapper
 @Service
 class CouponConsumer(
     private val objectMapper: ObjectMapper,
-    private val couponService: CouponService,
+    private val userCouponService: UserCouponService,
 ) {
 
     private val log = LoggerFactory.getLogger(CouponConsumer::class.java)
@@ -24,9 +24,9 @@ class CouponConsumer(
     fun consumeLimitedCouponIssue(message: String) {
         val event = objectMapper.readValue(message, LimitedCouponIssueEvent::class.java)
         try {
-            couponService.issueCoupon(event.couponSchemeId, event.userId)
+            userCouponService.issueUserCoupon(event.couponId, event.userId)
         } catch (e: AlreadyIssuedCouponException) {
-            log.warn("Coupon already issued. userId={}, couponSchemeId={}", event.userId, event.couponSchemeId)
+            log.warn("User coupon already issued. userId={}, couponId={}", event.userId, event.couponId)
         }
     }
 }
