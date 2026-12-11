@@ -69,6 +69,7 @@ class OrderService(
             OrderItemLine(product, requestItem.quantity)
         }
         orderItemLines.forEach { orderItemLine ->
+            // TODO Atomic update
             orderItemLine.product.decreaseStock(orderItemLine.quantity)
         }
 

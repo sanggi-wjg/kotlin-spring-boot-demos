@@ -57,6 +57,7 @@ class OrderController(
         @RequestHeader(ApiHeaders.USER_ID) userId: Int,
         @Valid @RequestBody request: CreateOrderRequestDto,
     ): ResponseEntity<OrderResponseDto> {
+        // TODO idempotencyKey
         val request = CreateOrderRequest(
             request.items.map { item -> CreateOrderRequest.Item(item.productId, item.quantity) }
                 .sortedBy { it.productId },
