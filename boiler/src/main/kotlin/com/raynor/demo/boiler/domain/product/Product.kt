@@ -47,11 +47,6 @@ open class Product(
     var stock: Stock = stock
         protected set
 
-    @Version
-    @Column(name = "version", nullable = false)
-    var version: Long = 0
-        protected set
-
     fun isSoldOut(): Boolean {
         return this.stock.getStatus() == StockStatus.OUT_OF_STOCK
     }
