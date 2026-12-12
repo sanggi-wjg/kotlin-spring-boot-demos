@@ -71,7 +71,7 @@ class OrderControllerTest(
 
                 test("size/cursor/orderStatus 파라미터와 X-User-Id 헤더를 서비스로 전달한다") {
                     every {
-                        orderService.getUserOrders(2, 5L, 7, listOf(OrderStatus.PAID, OrderStatus.CANCELED))
+                        orderService.getUserOrders(2, 5L, 7, listOf(OrderStatus.NEW_ORDER, OrderStatus.CANCELED))
                     } returns CursorSlice(hasNext = false, nextCursor = null, items = emptyList())
 
                     val content = mockMvc
@@ -79,7 +79,7 @@ class OrderControllerTest(
                             header(ApiHeaders.USER_ID, "7")
                             param("size", "2")
                             param("cursor", "5")
-                            param("orderStatus", "PAID", "CANCELED")
+                            param("orderStatus", "NEW_ORDER", "CANCELED")
                         }.andExpect { status { isOk() } }
                         .andReturn()
                         .response
@@ -93,7 +93,7 @@ class OrderControllerTest(
                         )
 
                     verify(exactly = 1) {
-                        orderService.getUserOrders(2, 5L, 7, listOf(OrderStatus.PAID, OrderStatus.CANCELED))
+                        orderService.getUserOrders(2, 5L, 7, listOf(OrderStatus.NEW_ORDER, OrderStatus.CANCELED))
                     }
                 }
 

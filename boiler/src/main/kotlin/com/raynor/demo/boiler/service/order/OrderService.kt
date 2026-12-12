@@ -12,6 +12,7 @@ import com.raynor.demo.boiler.service.order.model.CreateOrderRequest
 import com.raynor.demo.boiler.service.order.model.OrderModel
 import com.raynor.demo.boiler.service.order.model.WebhookResult
 import com.raynor.demo.boiler.service.support.CursorSlice
+import com.raynor.demo.boiler.shared.exception.InsufficientStockException
 import jakarta.persistence.EntityNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.data.repository.findByIdOrNull
@@ -68,9 +69,12 @@ class OrderService(
                 ?: throw IllegalArgumentException("Invalid product id")
             OrderItemLine(product, requestItem.quantity)
         }
-        orderItemLines.forEach { orderItemLine ->
-            // TODO Atomic update
-            orderItemLine.product.decreaseStock(orderItemLine.quantity)
+        // 데드락 방지를 위해 재고 차감과 복구는 항상 상품 id 순으로 처리한다
+        orderItemLines.sortedBy { it.product.id }.forEach { line ->
+            val updatedRow = productRepository.decreaseStockQuantity(line.product.id!!, line.quantity)
+            if (updatedRow == 0L) {
+                throw InsufficientStockException(line.product.stock.quantity, line.quantity)
+            }
         }
 
         val order = Order.pending(user, orderItemLines)
@@ -78,17 +82,31 @@ class OrderService(
     }
 
     @Transactional
-    fun handleOrderWebhook(paymentResult: PaymentResult): WebhookResult {
+    fun updateToNewOrder(paymentResult: PaymentResult): WebhookResult {
         val order = orderRepository.findByIdWithLock(paymentResult.orderId)
             ?: throw EntityNotFoundException("Order not found. orderId=${paymentResult.orderId}")
-        val orderId = order.id!!
-
-        if (order.status == paymentResult.status) {
-            log.info("Order:{} is already {}", orderId, order.status)
-            return WebhookResult(orderId, order.status, WebhookResult.Result.ALREADY_PROCESSED)
+        if (order.isPaid()) {
+            log.info("Order:{} is already {}", order.id, order.status)
+            return WebhookResult(order.id!!, order.status, WebhookResult.Result.ALREADY_PROCESSED)
         }
 
-        order.transitionTo(paymentResult.status)
-        return WebhookResult(orderId, order.status, WebhookResult.Result.PROCESSED)
+        order.transitionTo(OrderStatus.NEW_ORDER)
+        return WebhookResult(order.id!!, order.status, WebhookResult.Result.PROCESSED)
+    }
+
+    @Transactional
+    fun updateToPayFailed(paymentResult: PaymentResult): WebhookResult {
+        val order = orderRepository.findByIdWithLock(paymentResult.orderId)
+            ?: throw EntityNotFoundException("Order not found. orderId=${paymentResult.orderId}")
+        if (order.status == OrderStatus.PAY_FAILED) {
+            log.info("Order:{} is already {}", order.id, order.status)
+            return WebhookResult(order.id!!, order.status, WebhookResult.Result.ALREADY_PROCESSED)
+        }
+
+        order.transitionTo(OrderStatus.PAY_FAILED)
+        order.orderItems.sortedBy { it.product.id }.forEach { item ->
+            productRepository.increaseStockQuantity(item.product.id!!, item.quantity)
+        }
+        return WebhookResult(order.id!!, order.status, WebhookResult.Result.PROCESSED)
     }
 }

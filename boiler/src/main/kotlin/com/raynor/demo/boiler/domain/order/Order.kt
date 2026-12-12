@@ -88,11 +88,18 @@ open class Order(
     }
 
     fun isPaid(): Boolean {
-        return this.status == OrderStatus.PAID
-    }
+        return when (this.status) {
+            OrderStatus.NEW_ORDER,
+            OrderStatus.SHIPPING,
+            OrderStatus.SHIPPED,
+            OrderStatus.CONFIRMED,
+            -> true
 
-    fun isPaymentFailed(): Boolean {
-        return this.status == OrderStatus.PAYMENT_FAILED
+            OrderStatus.PENDING,
+            OrderStatus.PAY_FAILED,
+            OrderStatus.CANCELED,
+            -> false
+        }
     }
 
     fun transitionTo(toStatus: OrderStatus) {
@@ -101,22 +108,28 @@ open class Order(
                 throw IllegalStateException("Order status must not be transition to PENDING")
             }
 
-            OrderStatus.PAID -> {
-                check(this.status == OrderStatus.PENDING) { "Order status must be PENDING to transition to PAID" }
+            OrderStatus.PAY_FAILED -> {
+                check(this.status == OrderStatus.PENDING) { "Order status must be PENDING to transition to PAY_FAILED" }
             }
 
-            OrderStatus.PAYMENT_FAILED -> {
-                check(this.status == OrderStatus.PENDING) { "Order status must be PENDING to transition to PAYMENT_FAILED" }
-                this.orderItems.forEach { orderItem ->
-                    orderItem.product.increaseStock(orderItem.quantity)
-                }
+            OrderStatus.NEW_ORDER -> {
+                check(this.status == OrderStatus.PENDING) { "Order status must be PENDING to transition to NEW_ORDER" }
+            }
+
+            OrderStatus.SHIPPING -> {
+                check(this.status == OrderStatus.NEW_ORDER) { "Order status must be NEW_ORDER to transition to SHIPPING" }
+            }
+
+            OrderStatus.SHIPPED -> {
+                check(this.status == OrderStatus.SHIPPING) { "Order status must be SHIPPING to transition to SHIPPED" }
+            }
+
+            OrderStatus.CONFIRMED -> {
+                check(this.status == OrderStatus.SHIPPED) { "Order status must be SHIPPED to transition to CONFIRMED" }
             }
 
             OrderStatus.CANCELED -> {
-                check(this.status == OrderStatus.PAID) { "Order status must be PAID to transition to CANCELED" }
-                this.orderItems.forEach { orderItem ->
-                    orderItem.product.increaseStock(orderItem.quantity)
-                }
+                check(this.status == OrderStatus.NEW_ORDER) { "Order status must be NEW_ORDER to transition to CANCELED" }
             }
         }
         this.status = toStatus
