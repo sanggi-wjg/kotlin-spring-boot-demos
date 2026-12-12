@@ -68,6 +68,32 @@ class CouponController(
         @RequestHeader(ApiHeaders.USER_ID) userId: Int,
         @PathVariable("couponId") couponId: Int,
     ): ResponseEntity<IssueLimitedCouponResponseDto> {
+        /*
+         * 1초 동안 1,000명이 이벤트를 조회하고 100명이 쿠폰 발급을 요청,
+         * - 들어오는 요청: 조회 1,000 + 발급 100 => 1,100 RPS
+         *
+         * 필요한 TPS
+         * - 조회: 캐시 있으면 0 / 없으면 1,000
+         * - 발급: 100
+         *
+         * 가능한 TPS (컨넥션 30개)
+         * - 조회: 30 * 100 = 3,000
+         * - 발급: 1 * 100 = 100
+         *
+         * 예상
+         * - 조회: 1,000 < 3,000
+         * - 발급: 100 < 100
+         *
+         * 트랜잭션 1건당 속도별 계산 (컨넥션 30개)
+         * - 10ms: 초당 100건 처리 가능
+         *   - 조회는 30 * 100 = 3,000 TPS
+         *   - 발급은 1 * 100 = 100 TPS
+         * - 50ms: 초당 20건 처리 가능
+         *   - 조회는 30 * 20 = 600 TPS
+         *   - 발급은 1 * 20 = 20 TPS
+         *
+         * 처리가 100ms 에 10건씩 지속적으로 발급 요청이 온다면 디비처리로는 힘듬
+         *  */
         couponFacadeService.issueLimitedCoupon(couponId, userId)
         return ResponseEntity.accepted().body(IssueLimitedCouponResponseDto(couponId = couponId))
     }
