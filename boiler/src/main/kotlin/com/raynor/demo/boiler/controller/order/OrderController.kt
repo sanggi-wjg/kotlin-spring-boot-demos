@@ -57,7 +57,14 @@ class OrderController(
         @RequestHeader(ApiHeaders.USER_ID) userId: Int,
         @Valid @RequestBody request: CreateOrderRequestDto,
     ): ResponseEntity<OrderResponseDto> {
-        // TODO idempotencyKey
+        // TODO
+        //  1. idempotencyKey
+        //  2. couponId
+        //
+        // 구현하지 않은 내용
+        // 1. 타임아웃 등으로 PENDING 주문 배치 처리는 미구현
+        // 2. 주문 취소나 환불은 미구현
+        // 3. 그 외 주문 상태 변경
         val request = CreateOrderRequest(
             items = request.items.map { CreateOrderRequest.Item(it.productId, it.quantity) }.sortedBy { it.productId },
             userCouponId = request.userCouponId,
