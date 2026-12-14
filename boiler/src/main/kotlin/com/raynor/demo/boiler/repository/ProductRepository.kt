@@ -22,11 +22,22 @@ interface ProductQueryDslRepository {
         size: Long,
         cursorId: Int?,
     ): List<Product>
+
+    fun increaseStockQuantity(
+        id: Int,
+        quantity: Long,
+    ): Long
+
+    fun decreaseStockQuantity(
+        id: Int,
+        quantity: Long,
+    ): Long
 }
 
 class ProductQueryDslRepositoryImpl(
     private val jpaQueryFactory: JPAQueryFactory,
 ) : ProductQueryDslRepository {
+
     private val product = QProduct.product
 
     override fun findAllByCursor(
@@ -43,5 +54,32 @@ class ProductQueryDslRepositoryImpl(
             .orderBy(product.id.desc())
             .limit(size)
             .fetch()
+    }
+
+    override fun increaseStockQuantity(
+        id: Int,
+        quantity: Long,
+    ): Long {
+        return jpaQueryFactory
+            .update(product)
+            .set(product.stock.quantity, product.stock.quantity.add(quantity))
+            .where(
+                product.id.eq(id),
+            )
+            .execute()
+    }
+
+    override fun decreaseStockQuantity(
+        id: Int,
+        quantity: Long,
+    ): Long {
+        return jpaQueryFactory
+            .update(product)
+            .set(product.stock.quantity, product.stock.quantity.subtract(quantity))
+            .where(
+                product.id.eq(id),
+                product.stock.quantity.goe(quantity),
+            )
+            .execute()
     }
 }

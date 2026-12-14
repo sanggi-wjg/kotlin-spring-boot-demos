@@ -2,7 +2,7 @@ plugins {
     kotlin("jvm") version "2.3.21"
     kotlin("plugin.spring") version "2.3.21"
     kotlin("plugin.jpa") version "2.3.21"
-    id("org.springframework.boot") version "4.1.1"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("com.google.devtools.ksp") version "2.3.11"
@@ -57,7 +57,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-mysql")
-    implementation("com.redis:testcontainers-redis")
+    testImplementation("com.redis:testcontainers-redis")
 
     // kotest
     testImplementation("io.kotest:kotest-runner-junit5:$kotestVersion")
@@ -84,7 +84,12 @@ ktlint {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+        freeCompilerArgs.addAll(
+            "-Xjsr305=strict",
+            "-Xannotation-default-target=param-property",
+            // List<@Valid T> 의 타입 애노테이션을 바이트코드에 남긴다. 없으면 원소 검증이 경고 없이 빠진다.
+            "-Xemit-jvm-type-annotations",
+        )
     }
 }
 

@@ -23,6 +23,7 @@ open class Product(
     status: ProductStatus = ProductStatus.ON_SALE,
     stock: Stock = Stock(0L),
 ) : BaseEntity() {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -60,11 +61,11 @@ open class Product(
         return this.stock.getStatus() == StockStatus.IN_STOCK && this.status == ProductStatus.ON_SALE
     }
 
-    fun increaseStock(amount: Long) {
-        this.stock = stock.increase(amount)
-    }
-
-    fun decreaseStock(amount: Long) {
-        this.stock = stock.decrease(amount)
-    }
+//    fun increaseStock(amount: Long) {
+//        this.stock = stock.increase(amount)
+//    }
+//
+//    fun decreaseStock(amount: Long) {
+//        this.stock = stock.decrease(amount)
+//    }
 }

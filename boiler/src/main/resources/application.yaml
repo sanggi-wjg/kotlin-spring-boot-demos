@@ -51,6 +51,12 @@ spring:
       properties:
         spring.deserializer.value.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
 #logging:
 #  level:
 #    org.springframework: DEBUG
