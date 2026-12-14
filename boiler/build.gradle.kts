@@ -84,7 +84,12 @@ ktlint {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+        freeCompilerArgs.addAll(
+            "-Xjsr305=strict",
+            "-Xannotation-default-target=param-property",
+            // List<@Valid T> 의 타입 애노테이션을 바이트코드에 남긴다. 없으면 원소 검증이 경고 없이 빠진다.
+            "-Xemit-jvm-type-annotations",
+        )
     }
 }
 
