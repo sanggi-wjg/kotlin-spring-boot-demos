@@ -57,13 +57,47 @@ class OrderController(
         @RequestHeader(ApiHeaders.USER_ID) userId: Int,
         @Valid @RequestBody request: CreateOrderRequestDto,
     ): ResponseEntity<OrderResponseDto> {
-        // TODO
-        //  2. couponId
-        //
-        // 구현하지 않은 내용 (안할듯?)
-        // 1. 타임아웃 등으로 PENDING 주문 배치 처리는 미구현
-        // 2. 주문 취소나 환불은 미구현
-        // 3. 그 외 주문 상태 변경
+        /*
+         * TODO
+         *  2. couponId
+         *
+         * 구현하지 않은 내용 (안할듯?)
+         * 1. 타임아웃 등으로 PENDING 주문 배치 처리는 미구현
+         * 2. 주문 취소나 환불은 미구현
+         * 3. 그 외 주문 상태 변경
+         *
+         *
+         *  [수요 - 공급 - 판단]
+         * 1초에 100명 유저가 주문을 한다고 가정 (분산락 없을 때 가정)
+         * - 들어오는 요청은 100 RPS
+         *
+         * 수요
+         * - 다른 상품: 100 TPS
+         * - 동일 상품: 100 TPS
+         *
+         * 공급
+         * - 트랜잭션 건당 처리 속도(컨넥션 풀 30개)
+         *   - 10ms  -> 30 * 100 -> 3,000 TPS
+         *   - 25ms  -> 30 * 40  -> 1,200 TPS
+         *   - 50ms  -> 30 * 20  -> 600 TPS
+         *   - 90ms  -> 30 * 11  -> 330 TPS
+         *   - 100ms -> 30 * 10  -> 300 TPS
+         *   - 200ms -> 30 * 5   -> 150 TPS
+         *
+         * 판단
+         * - 다른 상품: 100 TPS < 300 TPS (100ms 가정)
+         *   - 쌉가능
+         * - 동일 상품: 100 TPS
+         *   - 공통 조회 90ms 가정, 300 TPS
+         *   - 업데이트  10ms 가정, 100 TPS
+         *   - MIN(300, 100) 100 TPS
+         *
+         * 동일상품을 레코드락:
+         * 100ms -> 10 tps
+         *
+         * 결론
+         * - 다른 상품, 동일 상품 모두 허용 가능하나 실제로 디비 컨넥션풀을 나눠서 사용한다고 하면 빡빡할 수 있음
+         * */
         val request = CreateOrderRequest(
             items = request.items.map { CreateOrderRequest.Item(it.productId, it.quantity) }.sortedBy { it.productId },
             userCouponId = request.userCouponId,
