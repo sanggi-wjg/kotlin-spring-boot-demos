@@ -57,7 +57,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-mysql")
-    implementation("com.redis:testcontainers-redis")
+    testImplementation("com.redis:testcontainers-redis")
 
     // kotest
     testImplementation("io.kotest:kotest-runner-junit5:$kotestVersion")

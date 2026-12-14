@@ -58,10 +58,9 @@ class OrderController(
         @Valid @RequestBody request: CreateOrderRequestDto,
     ): ResponseEntity<OrderResponseDto> {
         // TODO
-        //  1. idempotencyKey
         //  2. couponId
         //
-        // 구현하지 않은 내용
+        // 구현하지 않은 내용 (안할듯?)
         // 1. 타임아웃 등으로 PENDING 주문 배치 처리는 미구현
         // 2. 주문 취소나 환불은 미구현
         // 3. 그 외 주문 상태 변경

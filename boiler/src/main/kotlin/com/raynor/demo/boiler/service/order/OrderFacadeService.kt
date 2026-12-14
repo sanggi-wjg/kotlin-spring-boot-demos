@@ -25,10 +25,11 @@ class OrderFacadeService(
         userId: Int,
         request: CreateOrderRequest,
     ): OrderModel {
-        val lockKeys = request.items.map { item -> "product:${item.productId}" }
-        return lockExecutor.execute(lockKeys, 10L, action = {
-            orderService.createPendingOrder(userId, request)
-        })
+        return orderService.createPendingOrder(userId, request)
+//        val lockKeys = request.items.map { item -> "product:${item.productId}" }
+//        return lockExecutor.execute(lockKeys, 10L, action = {
+//            orderService.createPendingOrder(userId, request)
+//        })
     }
 
     @Retryable(

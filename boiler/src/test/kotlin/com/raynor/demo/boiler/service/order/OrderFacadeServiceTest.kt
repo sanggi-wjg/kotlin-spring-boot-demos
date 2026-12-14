@@ -18,6 +18,7 @@ import com.raynor.demo.boiler.support.fixture.UserFixture
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.every
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -25,7 +26,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.springframework.data.repository.findByIdOrNull
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.atomic.AtomicInteger
 
 class OrderFacadeServiceTest(
     private val orderFacadeService: OrderFacadeService,
@@ -90,24 +90,16 @@ class OrderFacadeServiceTest(
                         userCouponId = null,
                     )
 
-                    val results = mutableListOf<OrderModel>()
-                    val successCount = AtomicInteger(0)
-                    val failureCount = AtomicInteger(0)
                     val latch = CountDownLatch(1)
 
                     // when
-                    coroutineScope {
+                    val results = coroutineScope {
                         val jobs = (0 until 10).map {
                             async(Dispatchers.IO) {
                                 latch.await()
 
                                 runCatching {
                                     orderFacadeService.createOrder(userId = user.id!!, request = request)
-                                }.onSuccess {
-                                    results.add(it)
-                                    successCount.incrementAndGet()
-                                }.onFailure {
-                                    failureCount.incrementAndGet()
                                 }
                             }
                         }
@@ -117,8 +109,11 @@ class OrderFacadeServiceTest(
                     }
 
                     // then
-                    successCount.get() shouldBe 5
-                    failureCount.get() shouldBe 5
+                    val failures = results.mapNotNull { it.exceptionOrNull() }
+                    results.count { it.isSuccess } shouldBe 5
+                    failures.size shouldBe 5
+                    failures.forEach { it.shouldBeInstanceOf<InsufficientStockException>() }
+                    orderRepository.count() shouldBe 5L
                     productRepository.findByIdOrNull(product.id!!).shouldNotBeNull().stock.quantity shouldBe 0L
                 }
 
